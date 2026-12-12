@@ -3,264 +3,130 @@
 **Course:** Knowledge Discovery and Data Mining (KDDM), BITS College  
 **Team:** Abdulhakim Fedlu (Lead), Fitsum Birhanu, Fikir Samuel, Dagim Bireda, Jabez Shiferaw
 
-A data mining project that predicts food price spikes in Ethiopian markets using a Decision Tree classifier. We analyze 20 years of price data (2007-2026) for four staple crops (maize, teff, wheat, sorghum) across 130 markets to predict whether prices will spike next month.
+## Overview
 
-## Problem and Motivation
+We developed a machine learning model to predict food price spikes in Ethiopian markets. The project analyzes 20 years of price data (2007-2026) for four staple crops—maize, teff, wheat, and sorghum—across 130 markets to predict whether prices will spike in the next month.
 
-Food price volatility is a major threat to food security in Ethiopia, where over 70% of the population depends on agriculture and staple grains provide the majority of calories. Sudden price spikes can push vulnerable families into poverty and malnutrition within weeks. Early warning systems that predict price spikes enable humanitarian organizations, governments, and traders to take preventive action: pre-positioning food stocks, activating safety nets, or adjusting import policies.
+## Why We Built This
 
-This project demonstrates that **momentum-based features** (recent price trends) can predict about 1 in 3 price spikes with one month lead time—nearly 4× better than a simple baseline. While precision is low (many false alarms), the model serves as an effective screening tool to flag markets for closer monitoring.
+Food price volatility is a serious problem for food security in Ethiopia. When prices spike suddenly, vulnerable families can be pushed into poverty and malnutrition within weeks. We wanted to build an early warning system that could help humanitarian organizations, governments, and traders prepare for these spikes before they happen.
 
-## Datasets
+Our model catches about 1 in 3 price spikes with one-month advance warning, which is nearly 4 times better than a simple baseline approach. While it generates false alarms (low precision), it works well as a screening tool to flag markets that need closer attention.
 
-We use three datasets, all publicly available:
+## Data
 
-### Primary Dataset
-**World Bank Real-Time Food Prices (RTFP) - Ethiopia**  
-- **Source:** [World Bank Microdata Library](https://microdata.worldbank.org/index.php/catalog/study/ETH_2021_RTFP_v02_M)  
-- **Description:** Monthly retail prices for maize, teff, wheat, and sorghum across 130 Ethiopian markets from January 2007 to November 2026. Contains 31,070 observations. Prices are in Ethiopian Birr (ETB). The World Bank fills gaps with interpolated estimates.  
-- **Role:** Primary training and testing dataset.
+We used three publicly available datasets:
 
-### Supporting Datasets
-**WFP Food Prices for Ethiopia**  
-- **Source:** [Humanitarian Data Exchange](https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia)  
-- **Description:** World Food Programme food price data for Ethiopia. Contains retail and wholesale prices from 97 markets. Used for data validation.  
-- **Role:** Cross-validation to confirm RTFP data quality.
+**1. World Bank Real-Time Food Prices (RTFP) - Ethiopia**  
+Our main dataset with monthly prices for four crops across 130 markets from 2007 to 2026 (31,070 observations). Download from [World Bank Microdata Library](https://microdata.worldbank.org/index.php/catalog/study/ETH_2021_RTFP_v02_M).
 
-**WFP Markets Metadata**  
-- **Source:** [Humanitarian Data Exchange](https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia) (same dataset, different file)  
-- **Description:** Market locations and administrative regions.  
-- **Role:** Enrich WFP price data with region information.
+**2. WFP Food Prices for Ethiopia**  
+World Food Programme price data from 97 markets. We used this to validate the accuracy of the RTFP dataset. Download from [Humanitarian Data Exchange](https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia).
 
-**Note:** The raw CSV files are **not included in this repository** due to their size. Download them from the sources above and place them in the `data/` folder before running the notebook. See `data/README.md` for detailed instructions.
+**3. WFP Markets Metadata**  
+Market locations and regions, used to add geographic information to the WFP data. Same source as above.
+
+**Note:** The CSV files aren't included in this repo because they're large. Download them from the links above and put them in the `data/` folder before running the notebook.
 
 ## Project Structure
 
 ```
-Data Mining Exam/
-├── data/                           # Raw datasets (not committed to repo)
-│   ├── ETH_RTFP_mkt_2007_2026-11-17.csv
-│   ├── wfp_food_prices_eth.csv
-│   ├── wfp_markets_eth.csv
-│   └── README.md                   # Data download instructions
+├── data/                           # Raw CSV files (download separately)
 ├── notebooks/
 │   └── food_price_spikes.ipynb     # Main analysis notebook
 ├── outputs/
-│   ├── figures/                    # PNG charts generated by notebook
-│   │   ├── 01_wheat_unit_problem.png
-│   │   ├── 02_rtfp_vs_wfp.png
-│   │   ├── 03_national_price_index.png
-│   │   ├── 04_region_volatility.png
-│   │   ├── 05_confusion_matrix.png
-│   │   ├── 06_decision_tree.png
-│   │   └── 07_feature_importance.png
-│   ├── model_results.csv
-│   ├── results_by_commodity.csv
-│   └── results_by_region.csv
+│   ├── figures/                    # Visualizations
+│   └── *.csv                       # Results tables
 ├── report/
-│   └── report_outline.md           # Detailed report structure for final submission
-├── .venv/                          # Virtual environment (not committed)
+│   └── report_outline.md           # Report structure and Q&A prep
 ├── .gitignore
-├── README.md                       # This file
+├── README.md
 └── requirements.txt
 ```
 
-## Setup Instructions
+## How to Run
 
-### Windows (PowerShell)
+**Prerequisites:** Python 3.8+
 
-1. **Clone or download** this project to your local machine
-2. **Download the three CSV files** from the sources listed above and place them in the `data/` folder
-3. Open PowerShell and navigate to the project root directory
-4. Create a virtual environment:
-   ```powershell
+1. Clone this repository
+2. Download the three CSV files (links above) and place them in the `data/` folder
+3. Set up the environment:
+   ```bash
    python -m venv .venv
-   ```
-5. Activate the virtual environment:
-   ```powershell
-   .venv\Scripts\Activate.ps1
-   ```
-   - If you get a "running scripts is disabled" error, run:
-     ```powershell
-     Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-     ```
-     Then try activating again.
-6. Install dependencies:
-   ```powershell
+   source .venv/bin/activate  # On Windows: .venv\Scripts\Activate.ps1
    pip install -r requirements.txt
    ```
-7. Register the Jupyter kernel:
-   ```powershell
-   python -m ipykernel install --user --name kddm-food --display-name "Python (kddm-food)"
-   ```
-8. Open the notebook:
-   - **Option A (VS Code):** Open `notebooks/food_price_spikes.ipynb` in VS Code, select the `Python (kddm-food)` kernel, and click "Run All"
-   - **Option B (Jupyter):** Run `jupyter notebook`, navigate to `notebooks/food_price_spikes.ipynb`, select the `Python (kddm-food)` kernel, and click "Run All"
-   - **Option C (Command line):**
-     ```powershell
-     jupyter nbconvert --to notebook --execute --inplace notebooks\food_price_spikes.ipynb
-     ```
+4. Open `notebooks/food_price_spikes.ipynb` in Jupyter or VS Code and run all cells
 
-### Mac / Linux (bash/zsh)
+## What We Did
 
-Same steps, but use forward slashes and:
-- Activate: `source .venv/bin/activate`
-- Paths: `notebooks/food_price_spikes.ipynb` instead of `notebooks\food_price_spikes.ipynb`
+### Data Preparation
+We started with the World Bank RTFP dataset (31,070 rows, 130 markets, 2007-2026). During cleaning, we found a significant data quality issue: 84 wheat markets had impossible price jumps (1,000%+ in one month) caused by the World Bank changing units from "per kg" to "per 100 kg" around 2019. We had to remove these markets entirely. After cleaning, we had 103,248 rows: 129 markets for maize, teff, and sorghum, but only 45 for wheat.
 
-## Methodology
+We validated our data by comparing it with the WFP dataset. The correlations were strong (0.85-0.99), confirming the RTFP data is reliable.
 
-We follow the **Knowledge Discovery in Databases (KDD)** process:
+### Features
+We created three features based on recent price history:
+- This month's price change (%)
+- Average change over the last 3 months (momentum)
+- Current price vs. 12-month average (is the market "expensive" right now?)
 
-### 1. Selection
-Load the World Bank RTFP dataset (31,070 rows, 130 markets, 2007-2026).
+We defined a "spike" as a price increase in the top 10% for each crop. The threshold was calculated only on training data (2008-2023) to avoid leakage.
 
-### 2. Preprocessing
-- Keep only needed columns: market, region, date, four crop prices
-- Fix data quality issue: Bichena market has wrong region name → corrected to "Amhara"
-- Remove 239 "Market Average" rows (national aggregates, not real markets)
-- **Key finding:** 84 wheat markets have impossible price jumps (1,000%+ in one month) due to unit changes (per kg → per 100 kg). These series are removed entirely.
-- Result: 103,248 clean rows; 129 markets for maize/teff/sorghum, 45 for wheat
+### Model
+We trained a Decision Tree (depth=4, balanced weights) on 2008-2023 data and tested on 2024-2026. We used a time-based split because this is a forecasting problem—we can't train on future data.
 
-### 3. Integration
-Load WFP dataset, standardize units to ETB per 100 kg, align dates. Validate RTFP against WFP for 8,387 matched market-months. Correlations: maize (0.99), wheat (0.94), teff (0.90), sorghum (0.85). RTFP data is reliable.
-
-### 4. Transformation
-- Reshape to long format: one row = one market + one commodity + one month
-- Create three features:
-  1. **pct_change:** This month's price change (%)
-  2. **avg_change_3m:** Average price change over last 3 months (momentum signal)
-  3. **price_vs_12m_avg:** Current price / 12-month rolling average (whether market is "expensive")
-- Target: **spike_next** = 1 if next month's price increase is in the top 10% for that crop (threshold computed on training data only)
-
-### 5. Data Mining
-- **Train-Test Split:** Time-based. Train: 2008-2023 (82,944 rows, 10.0% spikes). Test: 2024-2026 (15,120 rows, 5.7% spikes).
-- **Model:** Decision Tree Classifier with max_depth=4, min_samples_leaf=100, class_weight="balanced", random_state=42.
-- **Baseline:** "If this month is a spike, predict a spike next month" (10% recall, 10% precision).
-
-### 6. Evaluation
-Compare Decision Tree with baseline using accuracy, precision, recall, and F1 score. Analyze performance by commodity and region.
+For comparison, we built a simple baseline: "if this month is a spike, next month will be too."
 
 ## Results
 
-### Overall Performance (Test Years 2024-2026)
+Our Decision Tree catches **37.8% of real spikes** (about 1 in 3), which is nearly 4× better than the baseline (10%). However, precision is low (8.4%)—most predictions are false alarms. This makes sense for an early warning system: it's better to investigate a false alarm than miss a real spike.
 
-| Model                        | Accuracy | Precision | Recall | F1 Score |
-|------------------------------|----------|-----------|--------|----------|
-| **Decision Tree**            | 72.8%    | 8.4%      | **37.8%** | 0.137 |
-| Baseline (spike persistence) | 89.7%    | 10.0%     | 10.0%  | 0.100 |
+### Model Performance
 
-**Key Insight:** The Decision Tree achieves **nearly 4× better recall** than the baseline, catching about 1 in 3 real spikes. However, **precision is low (8.4%)**—most spike predictions are false alarms. This makes the model suitable for screening (flagging markets for further investigation), not for triggering automatic interventions.
+| Model | Accuracy | Precision | Recall | F1 |
+|-------|----------|-----------|--------|----|
+| Decision Tree | 72.8% | 8.4% | **37.8%** | 0.137 |
+| Baseline | 89.7% | 10.0% | 10.0% | 0.100 |
 
-### Confusion Matrix
+### What Drives Spikes?
 
-|                     | Predicted: No Spike | Predicted: Spike |
-|---------------------|---------------------|------------------|
-| **Actual: No Spike** | 10,685              | 3,569            |
-| **Actual: Spike**    | 539                 | 327              |
+The 3-month average price change is the strongest predictor (68% feature importance). This confirms that spikes build gradually—momentum matters more than sudden shocks.
 
-### Feature Importance
+### By Commodity
 
-![Feature Importance](outputs/figures/07_feature_importance.png)
+- **Sorghum** and **maize** are easier to predict (51% and 45% recall)
+- **Wheat** is moderate (34% recall)
+- **Teff** is hard to predict (12% recall) because it's less volatile
 
-| Feature            | Importance |
-|--------------------|------------|
-| avg_change_3m      | 68%        |
-| pct_change         | 22%        |
-| price_vs_12m_avg   | 10%        |
+### By Region
 
-**The 3-month average price change is the dominant predictor.** Food price spikes are driven by momentum—when prices are rising over several months, they tend to keep rising.
-
-### Performance by Commodity
-
-| Commodity | Test Rows | Real Spikes | Recall | F1 Score |
-|-----------|-----------|-------------|--------|----------|
-| Sorghum   | 4,515     | 284         | 50.7%  | 0.169    |
-| Maize     | 4,515     | 284         | 44.7%  | 0.140    |
-| Wheat     | 1,575     | 94          | 34.0%  | 0.133    |
-| Teff      | 4,515     | 204         | 11.8%  | 0.063    |
-
-**Sorghum and maize are easier to predict** than teff (low volatility, few spikes in test period).
-
-### Decision Tree Visualization
-
-![Decision Tree](outputs/figures/06_decision_tree.png)
-
-The tree has 4 levels. The root node splits on `avg_change_3m > 1.3%`: markets with rising 3-month trends are more likely to experience spikes next month.
-
-### National Price Index (2007-2026)
-
-![National Price Index](outputs/figures/03_national_price_index.png)
-
-All four crops have increased in price over 20 years, with spikes during known crises: 2008 global food crisis, 2011 Horn of Africa drought, 2020-2022 COVID-19 and conflict period.
-
-### Regional Volatility
-
-![Regional Volatility](outputs/figures/04_region_volatility.png)
-
-**Afar, Gambela, and Benishangul Gumuz** are the most volatile regions (remote, sparsely populated border areas). **Addis Ababa and Dire Dawa** (urban markets) are the most stable.
-
-## Key Findings
-
-1. **Data Quality Issue:** Wheat prices in 84 markets have fake spikes (1,000%+) caused by unit changes (per kg → per 100 kg). These series had to be removed, reducing wheat coverage.
-
-2. **RTFP Validation:** Cross-validation with WFP data confirms high correlations (0.85-0.99). The World Bank RTFP dataset is reliable despite being partially estimated.
-
-3. **Model Performance:** The Decision Tree catches 37.8% of real spikes (4× better than baseline) but has low precision (8.4%). It's a screening tool, not a decision-making oracle.
-
-4. **Momentum Matters:** The 3-month price trend accounts for 68% of the model's decisions. Food price spikes build gradually—sustained upward trends are the strongest warning signal.
-
-5. **Commodity Differences:** Sorghum and maize are more predictable than teff. Teff is a low-volatility crop with few spikes.
-
-6. **Regional Volatility:** Remote border regions (Afar, Gambela, Benishangul Gumuz) have the highest price volatility, likely due to poor infrastructure and conflict exposure.
-
-7. **Test Period Bias:** The test years (2024-2026) had fewer spikes (5.7%) than the training years (10.0%), making prediction harder.
+Remote border regions (Afar, Gambela, Benishangul Gumuz) have the most volatile prices. Urban markets (Addis Ababa, Dire Dawa) are more stable.
 
 ## Limitations
 
-1. **Low Precision:** 92% of spike predictions are false alarms. The model must be combined with expert judgment and other data sources.
+- **Low precision:** 92% of predictions are false alarms. The model needs to be used alongside expert judgment.
+- **Missing wheat markets:** We lost 65% of wheat markets due to the data quality issue.
+- **Only price data:** The model doesn't know about droughts, conflicts, or policy changes—it only sees price history.
+- **Short-term:** One-month lead time is good for rapid response but not long-term planning.
 
-2. **Wheat Data Loss:** We lost 65% of wheat markets (84 out of 129) due to the unit-change problem.
+## What We'd Do Next
 
-3. **No External Variables:** The model uses only price history. It cannot anticipate exogenous shocks (droughts, conflicts, policy changes, exchange rate movements).
+If we continued this project, we'd:
+- Add rainfall data, conflict events, and exchange rates
+- Try longer prediction windows (2-3 months)
+- Build separate models for each region or commodity
+- Contact the World Bank about fixing the wheat unit issue
 
-4. **Short Lead Time:** One-month forecasting allows for rapid response but not long-term planning.
+## Technologies Used
 
-5. **Market Name Mismatches:** Only 97 of 130 RTFP markets could be matched with WFP for validation. Some markets have different spellings or are missing from one dataset.
-
-6. **Partial Estimates:** The World Bank fills data gaps with interpolations, which may introduce bias.
-
-## Future Work
-
-1. **Add External Features:** Integrate rainfall data (CHIRPS), conflict events (ACLED), exchange rates, international commodity prices (FAO Food Price Index), and seasonal indicators to improve recall.
-
-2. **Longer Lead Times:** Extend predictions to 2-3 months for more strategic planning.
-
-3. **Probabilistic Forecasts:** Use logistic regression or gradient boosting to generate probability estimates instead of binary predictions.
-
-4. **Regional Sub-Models:** Train separate models for high-volatility and low-volatility regions, or for each commodity individually.
-
-5. **Fix Wheat Data:** Contact the World Bank to clarify unit changes and develop a correction algorithm to recover the 84 lost wheat markets.
-
-6. **Operational Deployment:** Partner with WFP, FEWS NET, or the Ethiopian government to test the model in a real monitoring workflow.
-
-7. **Expand to Other Countries:** Apply the methodology to Kenya, South Sudan, or other countries with WFP/World Bank price data.
-
-## Note on Prior Work
-
-Some team members used an earlier version (May 2026) of the RTFP dataset in a previous course project with a more complex multi-model pipeline. This project uses the **newer data (November 2026 version)**, a **different data-validation step** (cross-validation with WFP), and a **simpler single-model approach** (one Decision Tree, no ensemble methods, no hyperparameter search) appropriate for a beginner KDDM course.
-
-## Team
-
-- **Abdulhakim Fedlu** (Team Lead)
-- Fitsum Birhanu
-- Fikir Samuel
-- Dagim Bireda
-- Jabez Shiferaw
-
-**Course:** Knowledge Discovery and Data Mining (KDDM)  
-**Institution:** BITS College  
-**Project Weight:** 40% of final grade
+- **Python 3.12** for all analysis
+- **pandas** for data manipulation
+- **scikit-learn** for the Decision Tree model
+- **matplotlib** for visualizations
+- **Jupyter** for the notebook environment
 
 ---
 
-**License:** This project is for educational purposes. The datasets are publicly available from the World Bank and WFP under their respective licenses.
+**Team:** Abdulhakim Fedlu (Lead), Fitsum Birhanu, Fikir Samuel, Dagim Bireda, Jabez Shiferaw  
+**Course:** Knowledge Discovery and Data Mining (KDDM), BITS College
