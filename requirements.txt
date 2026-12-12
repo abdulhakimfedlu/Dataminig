@@ -1,0 +1,8 @@
+pandas
+numpy
+matplotlib
+scikit-learn
+ipykernel
+jupyter
+nbformat
+nbconvert
